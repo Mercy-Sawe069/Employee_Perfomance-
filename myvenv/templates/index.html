@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INX Future Inc | Performance Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 INX Future Inc</h1>
+            <h2>Employee Performance Predictor</h2>
+            <p class="subtitle">Data-driven solutions to enhance employee performance and client satisfaction</p>
+        </div>
+
+        <div class="form-container">
+            <form id="prediction-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Last Salary Hike (%)</label>
+                        <input type="number" name="EmpLastSalaryHikePercent" required min="0" max="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Environment Satisfaction</label>
+                        <select name="EmpEnvironmentSatisfaction" required>
+                            <option value="">--Select--</option>
+                            <option>Low</option>
+                            <option>Medium</option>
+                            <option>High</option>
+                            <option>Very High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Years Since Last Promotion</label>
+                        <input type="number" name="YearsSinceLastPromotion" required min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Years in Current Role</label>
+                        <input type="number" name="ExperienceYearsInCurrentRole" required min="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select name="EmpDepartment" required>
+                            <option value="">--Select--</option>
+                            <option>Data Science</option>
+                            <option>Development</option>
+                            <option>Finance</option>
+                            <option>Human Resources</option>
+                            <option>Research & Development</option>
+                            <option>Sales</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Job Role</label>
+                        <select name="EmpJobRole" required>
+                            <option value="">--Select--</option>
+                            <option>Business Analyst</option>
+                            <option>Data Scientist</option>
+                            <option>Delivery Manager</option>
+                            <option>Developer</option>
+                            <option>Finance Manager</option>
+                            <option>Healthcare Representative</option>
+                            <option>Human Resources</option>
+                            <option>Laboratory Technician</option>
+                            <option>Manager</option>
+                            <option>Manager R&D</option>
+                            <option>Manufacturing Director</option>
+                            <option>Research Director</option>
+                            <option>Research Scientist</option>
+                            <option>Sales Executive</option>
+                            <option>Sales Representative</option>
+                            <option>Senior Developer</option>
+                            <option>Senior Manager R&D</option>
+                            <option>Technical Architect</option>
+                            <option>Technical Lead</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Hourly Rate ($)</label>
+                    <input type="number" name="EmpHourlyRate" required min="0">
+                </div>
+
+                <button type="submit" class="predict-button">🔍 Analyze Performance</button>
+            </form>
+        </div>
+
+        <div id="prediction-result" class="prediction-result">
+            <!-- Prediction will appear here -->
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('prediction-form');
+        const resultDiv = document.getElementById('prediction-result');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    let emoji = '';
+                    let recommendation = '';
+                    let ratingText = '';
+                    
+                    if (result.predicted_rating == 1) {
+                        emoji = '⚠️';
+                        ratingText = 'Low Performance';
+                        recommendation = 'Immediate intervention required. Consider performance improvement plan, mentorship program, and skills assessment. High risk for client satisfaction impact.';
+                    } else if (result.predicted_rating == 2) {
+                        emoji = '🔼';
+                        ratingText = 'Good Performance';
+                        recommendation = 'Potential for improvement. Recommend targeted training, clearer goal-setting, and more frequent feedback sessions to prevent performance decline.';
+                    } else if (result.predicted_rating == 3) {
+                        emoji = '🥈';
+                        ratingText = 'Excellent Performance';
+                        recommendation = 'Strong performer. Maintain engagement with career development opportunities and consider for stretch assignments to prepare for advancement.';
+                    } else if (result.predicted_rating == 4) {
+                        emoji = '🥇';
+                        ratingText = 'Outstanding Performance';
+                        recommendation = 'Top performer. Recommend for high-visibility projects, leadership opportunities, and fast-track promotion to retain this valuable talent.';
+                    }
+
+                    resultDiv.innerHTML = `
+                        <div class="result-card rating-${result.predicted_rating}">
+                            <div class="result-header">
+                                <div class="result-rating">${result.predicted_rating}</div>
+                                <div class="result-emoji">${emoji}</div>
+                            </div>
+                            <div class="result-description">
+                                ${ratingText}
+                            </div>
+                            <div class="result-details">
+                                <div class="recommendation-box">
+                                    <h4>Recommendation for INX Future Inc:</h4>
+                                    <p>${recommendation}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">Error: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">Network error: ${error.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>
